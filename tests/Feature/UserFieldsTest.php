@@ -2,7 +2,6 @@
 
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 it('persists apellidos and telefono when seeding the administrator', function () {
@@ -44,9 +43,7 @@ it('builds the full name for the filament panel', function () {
 });
 
 it('includes apellidos and telefono on the create user page', function () {
-    Gate::before(fn (): bool => true);
-
-    $this->actingAs(User::factory()->create());
+    actingAsAdmin();
 
     Livewire::test(CreateUser::class)
         ->assertSuccessful()

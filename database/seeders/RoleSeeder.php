@@ -1,0 +1,47 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\RoleName;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Filament\Facades\Filament;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+class RoleSeeder extends Seeder
+{
+    public const GUARD = 'web';
+
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        foreach (RoleName::cases() as $roleName) {
+            Role::query()->firstOrCreate([
+                'name' => $roleName->value,
+                'guard_name' => self::GUARD,
+            ]);
+        }
+
+        $permissions = FilamentShield::getEntitiesPermissions() ?? [];
+
+        foreach ($permissions as $permission) {
+            Permission::query()->firstOrCreate([
+                'name' => $permission,
+                'guard_name' => self::GUARD,
+            ]);
+        }
+
+        Role::findByName(RoleName::SuperAdmin->value, self::GUARD)
+            ->syncPermissions($permissions);
+
+        Role::findByName(RoleName::Gestora->value, self::GUARD)->syncPermissions([]);
+        Role::findByName(RoleName::Alimentadora->value, self::GUARD)->syncPermissions([]);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

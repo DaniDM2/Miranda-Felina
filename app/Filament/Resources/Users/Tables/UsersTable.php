@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Enums\RoleName;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -32,7 +33,8 @@ class UsersTable
                 TextColumn::make('roles.name')
                     ->label('Roles')
                     ->badge()
-                    ->separator(', '),
+                    ->separator(', ')
+                    ->formatStateUsing(fn (mixed $state): string => RoleName::labelFor((string) $state)),
                 TextColumn::make('created_at')
                     ->label('Creado')
                     ->dateTime()

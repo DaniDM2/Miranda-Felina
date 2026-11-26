@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Enums\RoleName;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -23,7 +24,8 @@ class UserInfolist
                 TextEntry::make('roles.name')
                     ->label('Roles')
                     ->badge()
-                    ->placeholder('-'),
+                    ->placeholder('-')
+                    ->formatStateUsing(fn (mixed $state): string => RoleName::labelFor((string) $state)),
                 TextEntry::make('email_verified_at')
                     ->dateTime()
                     ->placeholder('-'),

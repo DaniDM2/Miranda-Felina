@@ -2,14 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(RoleSeeder::class);
+
         $admin = User::query()->firstOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@miranda-felina.test')],
             [
@@ -20,10 +22,6 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        $superAdmin = Role::query()->where('name', 'super_admin')->first();
-
-        if ($superAdmin !== null) {
-            $admin->assignRole($superAdmin);
-        }
+        $admin->assignRole(RoleName::SuperAdmin);
     }
 }
