@@ -23,5 +23,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $admin->assignRole(RoleName::SuperAdmin);
+
+        $this->call(ColoniaSeeder::class);
     }
 }

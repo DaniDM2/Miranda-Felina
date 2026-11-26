@@ -39,8 +39,21 @@ class RoleSeeder extends Seeder
         Role::findByName(RoleName::SuperAdmin->value, self::GUARD)
             ->syncPermissions($permissions);
 
-        Role::findByName(RoleName::Gestora->value, self::GUARD)->syncPermissions([]);
-        Role::findByName(RoleName::Alimentadora->value, self::GUARD)->syncPermissions([]);
+        Role::findByName(RoleName::Gestora->value, self::GUARD)->syncPermissions([
+            'ViewAny:Colonia',
+            'View:Colonia',
+            'Create:Colonia',
+            'Update:Colonia',
+            'Delete:Colonia',
+            'DeleteAny:Colonia',
+            'Restore:Colonia',
+            'RestoreAny:Colonia',
+        ]);
+
+        Role::findByName(RoleName::Alimentadora->value, self::GUARD)->syncPermissions([
+            'ViewAny:Colonia',
+            'View:Colonia',
+        ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

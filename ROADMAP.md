@@ -30,7 +30,7 @@ El repo ya tiene:
 - Export XLSX/CSV/PDF en tablas.
 - Roles de negocio: Admin (`super_admin`, etiqueta en UI), Gestora y Alimentadora. Seeder y `canAccessPanel` restringido a esos roles.
 
-No hay colonias, gatos, incidencias, fotos ni mapa.
+Hay CRUD de colonias con picker de mapa. No hay gatos, incidencias, fotos ni mapa del dashboard.
 
 ## Modelo de datos
 
@@ -209,8 +209,8 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 
 ### 2 — Colonias
 
-- [ ] CRUD: identidad, caseta, dirección, censo, características.
-- [ ] Picker de mapa al crear/editar.
+- [x] CRUD: identidad, caseta, dirección, censo, características.
+- [x] Picker de mapa al crear/editar.
 
 ### 3 — Gatos
 

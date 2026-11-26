@@ -40,8 +40,32 @@ it('gives user and role permissions only to super_admin', function () {
 
     expect($admin->hasPermissionTo('ViewAny:User'))->toBeTrue()
         ->and($admin->hasPermissionTo('ViewAny:Role'))->toBeTrue()
-        ->and($gestora->permissions)->toBeEmpty()
-        ->and($alimentadora->permissions)->toBeEmpty();
+        ->and($gestora->hasPermissionTo('ViewAny:User'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('ViewAny:User'))->toBeFalse()
+        ->and($gestora->hasPermissionTo('ViewAny:Role'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('ViewAny:Role'))->toBeFalse();
+});
+
+it('assigns colonia permissions according to the role matrix', function () {
+    $this->seed(RoleSeeder::class);
+
+    $admin = Role::findByName(RoleName::SuperAdmin->value, RoleSeeder::GUARD);
+    $gestora = Role::findByName(RoleName::Gestora->value, RoleSeeder::GUARD);
+    $alimentadora = Role::findByName(RoleName::Alimentadora->value, RoleSeeder::GUARD);
+
+    expect($admin->hasPermissionTo('ViewAny:Colonia'))->toBeTrue()
+        ->and($admin->hasPermissionTo('ForceDelete:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ViewAny:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Create:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Update:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Delete:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Restore:Colonia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ForceDelete:Colonia'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('ViewAny:Colonia'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('View:Colonia'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('Create:Colonia'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('Update:Colonia'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('Delete:Colonia'))->toBeFalse();
 });
 
 it('labels business roles for the panel', function () {

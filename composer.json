@@ -11,6 +11,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "afsakar/filament-leaflet-map-picker": "^3.0",
         "bezhansalleh/filament-shield": "^4.0",
         "dompdf/dompdf": "^3.1",
         "filament/filament": "^4.0",
@@ -66,7 +67,8 @@
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi",
-            "@php artisan filament:upgrade"
+            "@php artisan filament:upgrade",
+            "@php artisan vendor:publish --tag=filament-leaflet-map-picker-assets --ansi --force"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
