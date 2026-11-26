@@ -8,6 +8,7 @@ Los informes programados quedan fuera de este ciclo. El export Excel/PDF desde t
 
 - **Censo híbrido.** Los números del informe salen de campos de censo en la colonia. Los gatos con código son seguimiento individual y **no** alimentan el informe.
 - **Visibilidad.** Todo el mundo ve todas las colonias. El rol solo limita qué puede crear, editar o borrar.
+- **Censo.** Solo gestora y admin lo editan. La alimentadora no toca los números; sí observaciones (gato) y fotos (colonia).
 
 ## Objetivo y alcance
 
@@ -179,11 +180,14 @@ Mantener `super_admin` interno de Shield y mostrarlo en la UI como **Admin**. A�
 | Acción | Alimentadora | Gestora | Admin |
 | --- | --- | --- | --- |
 | Ver colonias y gatos | sí | sí | sí |
-| Editar censo, observaciones y fotos | sí | sí | sí |
+| Editar censo | no | sí | sí |
+| Editar observaciones y fotos | sí | sí | sí |
 | Crear incidencias | sí | sí | sí |
 | Crear / editar / borrar colonias y gatos | no | sí | sí |
 | Borrar incidencias | no | sí | sí |
 | Usuarios y roles Shield | no | no | sí |
+
+La alimentadora entra a la ficha (vista, no el CRUD completo): en la colonia sube o actualiza fotos; en el gato edita observaciones. No tiene “Editar colonia” ni cambia conteos del censo.
 
 ## Mapa
 
@@ -201,7 +205,7 @@ Panel, usuarios básicos, Shield, export de tablas, Docker y CI.
 ### 1 — Usuarios y roles
 
 - Campos `apellidos` y `telefono`.
-- Roles Admin / Gestora / Alimentadora, seeder y matriz de permisos.
+- Roles Admin / Gestora / Alimentadora, seeder y matriz de permisos (alimentadora: fotos y observaciones; no censo).
 - `canAccessPanel` restringido a esos roles.
 
 ### 2 — Colonias

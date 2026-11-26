@@ -1,0 +1,11 @@
+---
+description: No crear PRs ni empujar; el usuario sube los cambios a mano
+alwaysApply: true
+---
+
+# Git: solo editar código
+
+- Edita archivos en el workspace. No hagas `git push`, `git push -u`, ni `gh pr create`.
+- No abras pull requests, aunque el usuario pida “deja esto listo”, “súbelo” o “haz un PR”.
+- No hagas `git commit` salvo que el usuario lo pida con esas palabras.
+- Si el usuario pregunta cómo subir o abrir un PR, explica los comandos; no los ejecutes.
