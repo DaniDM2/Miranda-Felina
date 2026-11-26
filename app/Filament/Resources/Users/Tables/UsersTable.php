@@ -17,14 +17,18 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('nombreCompleto')
                     ->label('Nombre')
-                    ->searchable()
-                    ->sortable(),
+                    ->searchable(['name', 'apellidos'])
+                    ->sortable(['name', 'apellidos']),
                 TextColumn::make('email')
                     ->label('Correo electrónico')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('telefono')
+                    ->label('Teléfono')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('roles.name')
                     ->label('Roles')
                     ->badge()

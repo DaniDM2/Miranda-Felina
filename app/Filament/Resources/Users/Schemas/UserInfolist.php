@@ -13,8 +13,13 @@ class UserInfolist
             ->components([
                 TextEntry::make('name')
                     ->label('Nombre'),
+                TextEntry::make('apellidos')
+                    ->label('Apellidos'),
                 TextEntry::make('email')
                     ->label('Correo electrónico'),
+                TextEntry::make('telefono')
+                    ->label('Teléfono')
+                    ->placeholder('-'),
                 TextEntry::make('roles.name')
                     ->label('Roles')
                     ->badge()

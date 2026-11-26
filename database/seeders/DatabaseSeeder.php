@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             ['email' => env('ADMIN_EMAIL', 'admin@miranda-felina.test')],
             [
                 'name' => env('ADMIN_NAME', 'Administrador'),
+                'apellidos' => '',
                 'password' => env('ADMIN_PASSWORD', 'password'),
                 'email_verified_at' => now(),
             ],

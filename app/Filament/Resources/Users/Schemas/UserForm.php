@@ -16,11 +16,19 @@ class UserForm
                     ->label('Nombre')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('apellidos')
+                    ->label('Apellidos')
+                    ->required()
+                    ->maxLength(255),
                 TextInput::make('email')
                     ->label('Correo electrónico')
                     ->email()
                     ->required()
                     ->unique(ignoreRecord: true)
+                    ->maxLength(255),
+                TextInput::make('telefono')
+                    ->label('Teléfono')
+                    ->tel()
                     ->maxLength(255),
                 TextInput::make('password')
                     ->label('Contraseña')
