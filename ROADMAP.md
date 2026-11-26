@@ -21,14 +21,14 @@ Fuera de este ciclo:
 - Tags de características.
 - Fotos en gatos o incidencias.
 
-## Estado actual (fase 0)
+## Estado actual (fases 0 y 1 hechas)
 
 El repo ya tiene:
 
 - Laravel 12 + Filament 4, Docker, CI (Pint, PHPStan, Pest).
-- CRUD de usuarios (`name`, `email`, `password`) y asignación de roles Shield.
+- CRUD de usuarios (`name`, `apellidos`, `email`, `telefono`, `password`) y asignación de roles Shield.
 - Export XLSX/CSV/PDF en tablas.
-- Roles técnicos de Shield (`super_admin`, `panel_user`), sin seeder de roles de negocio.
+- Roles de negocio: Admin (`super_admin`, etiqueta en UI), Gestora y Alimentadora. Seeder y `canAccessPanel` restringido a esos roles.
 
 No hay colonias, gatos, incidencias, fotos ni mapa.
 
@@ -175,7 +175,7 @@ Los tests Pest del agregado deben cubrir este ejemplo.
 
 Todos ven todas las colonias. `canAccessPanel` exige uno de estos roles.
 
-Mantener `super_admin` interno de Shield y mostrarlo en la UI como **Admin**. Añadir `gestora` y `alimentadora`. Sembrarlos en el seeder (hoy el admin solo se asigna si `super_admin` ya existe).
+Mantener `super_admin` interno de Shield y mostrarlo en la UI como **Admin**. Roles `gestora` y `alimentadora` sembrados en el seeder.
 
 | Acción | Alimentadora | Gestora | Admin |
 | --- | --- | --- | --- |
@@ -200,38 +200,37 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 
 ### 0 — Hecho
 
-Panel, usuarios básicos, Shield, export de tablas, Docker y CI.
+- [x] Panel, usuarios básicos, Shield, export de tablas, Docker y CI.
 
-### 1 — Usuarios y roles
 
-- Campos `apellidos` y `telefono`.
-- Roles Admin / Gestora / Alimentadora, seeder y matriz de permisos (alimentadora: fotos y observaciones; no censo).
-- `canAccessPanel` restringido a esos roles.
+- [x] Campos `apellidos` y `telefono`.
+- [x] Roles Admin / Gestora / Alimentadora, seeder y matriz de permisos (alimentadora: fotos y observaciones; no censo).
+- [x] `canAccessPanel` restringido a esos roles.
 
 ### 2 — Colonias
 
-- CRUD: identidad, caseta, dirección, censo, características.
-- Picker de mapa al crear/editar.
+- [ ] CRUD: identidad, caseta, dirección, censo, características.
+- [ ] Picker de mapa al crear/editar.
 
 ### 3 — Gatos
 
-- CRUD ligado a colonia (`colonia_id`).
-- Relation manager en la ficha de colonia.
+- [ ] CRUD ligado a colonia (`colonia_id`).
+- [ ] Relation manager en la ficha de colonia.
 
 ### 4 — Incidencias y fotos
 
-- Recurso de incidencias + relation manager.
-- Media Library en colonia.
+- [ ] Recurso de incidencias + relation manager.
+- [ ] Media Library en colonia.
 
 ### 5 — Mapa del panel
 
-- Widget del dashboard con todas las colonias.
+- [ ] Widget del dashboard con todas las colonias.
 
 ### 6 — Informe censo
 
-- Tabla tipo captura (global y por colonia).
-- Export manual XLSX/PDF.
-- Tests del agregado.
+- [ ] Tabla tipo captura (global y por colonia).
+- [ ] Export manual XLSX/PDF.
+- [ ] Tests del agregado.
 
 ### Después de este ciclo
 
