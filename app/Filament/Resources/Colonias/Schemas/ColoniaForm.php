@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Colonias\Schemas;
 
 use Afsakar\LeafletMapPicker\LeafletMapPicker;
+use Afsakar\LeafletMapPicker\Support\CoordinateNormalizer;
 use App\Enums\TipoCaseta;
 use App\Models\Colonia;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -80,8 +82,20 @@ class ColoniaForm
                             ->showCoordinateInputs()
                             ->tileProvider('openstreetmap')
                             ->hideTileControl()
-                            ->geocoderEndpoint('https://nominatim.openstreetmap.org/search')
-                            ->myLocationButtonLabel('Mi ubicación')
+                            ->geocoderEndpoint(Colonia::nominatimEndpoint())
+                            ->rule(function (): Closure {
+                                return function (string $attribute, mixed $value, Closure $fail): void {
+                                    $coords = CoordinateNormalizer::normalize($value);
+
+                                    if ($coords === null) {
+                                        return;
+                                    }
+
+                                    if (! Colonia::containsCoordinates($coords['lat'], $coords['lng'])) {
+                                        $fail('La ubicación debe estar dentro del municipio de Miranda de Ebro.');
+                                    }
+                                };
+                            })
                             ->columnSpanFull(),
                     ]),
                 Section::make('Censo')

@@ -102,6 +102,27 @@ it('creates a colonia with coordinates and census counts', function () {
         ->and($colonia->hembras_enteras)->toBe(4);
 });
 
+it('rejects coordinates outside Miranda de Ebro', function () {
+    actingAsAdmin();
+
+    Livewire::test(CreateColonia::class)
+        ->fillForm(coloniaForm([
+            'ubicacion' => [
+                'lat' => 40.4168,
+                'lng' => -3.7038,
+            ],
+        ]))
+        ->call('create')
+        ->assertHasFormErrors(['ubicacion']);
+
+    expect(Colonia::query()->where('codigo', 'T-01')->exists())->toBeFalse();
+});
+
+it('knows whether coordinates fall inside the municipality', function () {
+    expect(Colonia::containsCoordinates(42.686, -2.947))->toBeTrue()
+        ->and(Colonia::containsCoordinates(40.4168, -3.7038))->toBeFalse();
+});
+
 it('requires a map pin before creating a colonia', function () {
     actingAsAdmin();
 

@@ -21,6 +21,54 @@ class Colonia extends Model
 
     public const DEFAULT_LONGITUD = -2.947;
 
+    /** OSM relation 344449 (municipio de Miranda de Ebro). */
+    public const BOUNDS_SOUTH = 42.5941012;
+
+    public const BOUNDS_NORTH = 42.7411078;
+
+    public const BOUNDS_WEST = -3.0557684;
+
+    public const BOUNDS_EAST = -2.8579918;
+
+    public const MIN_ZOOM = 12;
+
+    public const MAX_ZOOM = 18;
+
+    /**
+     * @return array{south: float, north: float, west: float, east: float, minZoom: int, maxZoom: int}
+     */
+    public static function mapConstraint(): array
+    {
+        return [
+            'south' => self::BOUNDS_SOUTH,
+            'north' => self::BOUNDS_NORTH,
+            'west' => self::BOUNDS_WEST,
+            'east' => self::BOUNDS_EAST,
+            'minZoom' => self::MIN_ZOOM,
+            'maxZoom' => self::MAX_ZOOM,
+        ];
+    }
+
+    public static function containsCoordinates(float $latitud, float $longitud): bool
+    {
+        return $latitud >= self::BOUNDS_SOUTH
+            && $latitud <= self::BOUNDS_NORTH
+            && $longitud >= self::BOUNDS_WEST
+            && $longitud <= self::BOUNDS_EAST;
+    }
+
+    public static function nominatimEndpoint(): string
+    {
+        $viewbox = implode(',', [
+            (string) self::BOUNDS_WEST,
+            (string) self::BOUNDS_NORTH,
+            (string) self::BOUNDS_EAST,
+            (string) self::BOUNDS_SOUTH,
+        ]);
+
+        return 'https://nominatim.openstreetmap.org/search?viewbox='.$viewbox.'&bounded=1';
+    }
+
     /**
      * @var list<string>
      */
