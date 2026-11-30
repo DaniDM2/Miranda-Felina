@@ -127,7 +127,7 @@ it('requires a unique codigo', function () {
     Livewire::test(CreateGato::class)
         ->fillForm(gatoForm($colonia, ['codigo' => 'DUP-G01']))
         ->call('create')
-        ->assertHasFormErrors(['codigo']);
+        ->assertHasFormErrors(['codigo' => 'Ya existe un gato con este código.']);
 });
 
 it('updates a gato from the edit page', function () {

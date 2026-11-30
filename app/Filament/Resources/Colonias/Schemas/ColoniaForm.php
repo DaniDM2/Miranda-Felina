@@ -32,6 +32,9 @@ class ColoniaForm
                             ->label('Código')
                             ->required()
                             ->unique(ignoreRecord: true)
+                            ->validationMessages([
+                                'unique' => 'Ya existe una colonia con este código.',
+                            ])
                             ->maxLength(255),
                     ])
                     ->columns(2),

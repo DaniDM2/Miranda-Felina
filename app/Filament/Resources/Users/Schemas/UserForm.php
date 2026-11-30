@@ -27,6 +27,9 @@ class UserForm
                     ->email()
                     ->required()
                     ->unique(ignoreRecord: true)
+                    ->validationMessages([
+                        'unique' => 'Ya existe un usuario con este correo electrónico.',
+                    ])
                     ->maxLength(255),
                 TextInput::make('telefono')
                     ->label('Teléfono')

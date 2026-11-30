@@ -57,6 +57,9 @@ class GatoForm
                 ->label('Código')
                 ->required()
                 ->unique(ignoreRecord: true)
+                ->validationMessages([
+                    'unique' => 'Ya existe un gato con este código.',
+                ])
                 ->maxLength(255)
                 ->disabled($bloquearIdentidad),
         ];

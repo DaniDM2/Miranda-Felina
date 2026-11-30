@@ -50,3 +50,18 @@ it('includes apellidos and telefono on the create user page', function () {
         ->assertFormFieldExists('apellidos')
         ->assertFormFieldExists('telefono');
 });
+
+it('shows a readable unique email validation message', function () {
+    User::factory()->create(['email' => 'duplicado@miranda-felina.test']);
+    actingAsAdmin();
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'name' => 'Ana',
+            'apellidos' => 'García',
+            'email' => 'duplicado@miranda-felina.test',
+            'password' => 'password',
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['email' => 'Ya existe un usuario con este correo electrónico.']);
+});

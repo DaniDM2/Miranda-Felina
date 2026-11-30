@@ -143,7 +143,7 @@ it('requires a unique codigo', function () {
     Livewire::test(CreateColonia::class)
         ->fillForm(coloniaForm(['codigo' => 'DUP-01']))
         ->call('create')
-        ->assertHasFormErrors(['codigo']);
+        ->assertHasFormErrors(['codigo' => 'Ya existe una colonia con este código.']);
 });
 
 it('clears tipo_caseta when the colonia has no shelter', function () {
