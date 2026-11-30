@@ -13,6 +13,7 @@ Panel interno de CRUD, usuarios y roles. Los informes programados se dejan para 
 | Base de datos | PostgreSQL 17 |
 | Caché y colas | Redis |
 | Roles | spatie/laravel-permission + Filament Shield |
+| Media | spatie/laravel-medialibrary (fotos de gatos) |
 | Exportación | occtherapist/advanced-table-export-for-filament (XLSX/CSV/PDF) |
 | Tests | Pest 4 |
 | Análisis | Larastan + Pint |
@@ -46,6 +47,7 @@ Requisitos: Docker y Docker Compose.
 ```bash
 docker compose up -d --build
 docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan storage:link
 ```
 
 Panel: [http://localhost:8080/admin](http://localhost:8080/admin)

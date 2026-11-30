@@ -68,6 +68,28 @@ it('assigns colonia permissions according to the role matrix', function () {
         ->and($alimentadora->hasPermissionTo('Delete:Colonia'))->toBeFalse();
 });
 
+it('assigns gato permissions according to the role matrix', function () {
+    $this->seed(RoleSeeder::class);
+
+    $admin = Role::findByName(RoleName::SuperAdmin->value, RoleSeeder::GUARD);
+    $gestora = Role::findByName(RoleName::Gestora->value, RoleSeeder::GUARD);
+    $alimentadora = Role::findByName(RoleName::Alimentadora->value, RoleSeeder::GUARD);
+
+    expect($admin->hasPermissionTo('ViewAny:Gato'))->toBeTrue()
+        ->and($admin->hasPermissionTo('ForceDelete:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ViewAny:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Create:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Update:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Delete:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Restore:Gato'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ForceDelete:Gato'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('ViewAny:Gato'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('View:Gato'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('Update:Gato'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('Create:Gato'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('Delete:Gato'))->toBeFalse();
+});
+
 it('labels business roles for the panel', function () {
     expect(RoleName::SuperAdmin->label())->toBe('Admin')
         ->and(RoleName::Gestora->label())->toBe('Gestora')

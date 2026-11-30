@@ -6,6 +6,7 @@ use App\Filament\Resources\Colonias\Pages\CreateColonia;
 use App\Filament\Resources\Colonias\Pages\EditColonia;
 use App\Filament\Resources\Colonias\Pages\ListColonias;
 use App\Filament\Resources\Colonias\Pages\ViewColonia;
+use App\Filament\Resources\Colonias\RelationManagers\GatosRelationManager;
 use App\Filament\Resources\Colonias\Schemas\ColoniaForm;
 use App\Filament\Resources\Colonias\Schemas\ColoniaInfolist;
 use App\Filament\Resources\Colonias\Tables\ColoniasTable;
@@ -52,7 +53,7 @@ class ColoniaResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            GatosRelationManager::class,
         ];
     }
 

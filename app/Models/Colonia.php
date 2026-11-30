@@ -7,6 +7,7 @@ use Database\Factories\ColoniaFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -109,6 +110,14 @@ class Colonia extends Model
             'sexo_desconocido' => 'integer',
             'cachorros' => 'integer',
         ];
+    }
+
+    /**
+     * @return HasMany<Gato, $this>
+     */
+    public function gatos(): HasMany
+    {
+        return $this->hasMany(Gato::class);
     }
 
     /**
