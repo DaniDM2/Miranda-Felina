@@ -13,7 +13,6 @@ use App\Models\Gato;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -22,7 +21,7 @@ class GatoResource extends Resource
 {
     protected static ?string $model = Gato::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-cat';
 
     protected static ?string $navigationLabel = 'Gatos';
 
