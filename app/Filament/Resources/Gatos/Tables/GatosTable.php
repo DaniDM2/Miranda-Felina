@@ -21,13 +21,21 @@ use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportBulkAction;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportHeaderAction;
+use Livewire\Component;
 
 class GatosTable
 {
     public static function configure(Table $table, bool $forColoniaRelation = false): Table
     {
+        $bulkActions = [
+            self::notificarCenso(DeleteBulkAction::make(), $forColoniaRelation),
+            self::notificarCenso(RestoreBulkAction::make(), $forColoniaRelation),
+        ];
+
+        if (! $forColoniaRelation) {
+            $bulkActions[] = ForceDeleteBulkAction::make();
+        }
+
         return $table
             ->columns(self::columns($forColoniaRelation))
             ->defaultSort('codigo')
@@ -35,17 +43,15 @@ class GatosTable
             ->headerActions(self::headerActions($forColoniaRelation))
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make()
-                    ->mutateFormDataUsing(fn (array $data): array => Gato::formDataAllowedFor($data)),
-                DeleteAction::make(),
+                self::notificarCenso(
+                    EditAction::make()
+                        ->mutateFormDataUsing(fn (array $data): array => Gato::formDataAllowedFor($data)),
+                    $forColoniaRelation,
+                ),
+                self::notificarCenso(DeleteAction::make(), $forColoniaRelation),
             ])
             ->toolbarActions([
-                BulkActionGroup::make(array_values(array_filter([
-                    $forColoniaRelation ? null : TableExportBulkAction::make(),
-                    DeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                    $forColoniaRelation ? null : ForceDeleteBulkAction::make(),
-                ]))),
+                BulkActionGroup::make($bulkActions),
             ]);
     }
 
@@ -135,14 +141,23 @@ class GatosTable
      */
     private static function headerActions(bool $forColoniaRelation): array
     {
-        if ($forColoniaRelation) {
-            return [
-                CreateAction::make(),
-            ];
+        if (! $forColoniaRelation) {
+            return [];
         }
 
         return [
-            TableExportHeaderAction::make(),
+            self::notificarCenso(CreateAction::make(), true),
         ];
+    }
+
+    private static function notificarCenso(Action $action, bool $forColoniaRelation): Action
+    {
+        if (! $forColoniaRelation) {
+            return $action;
+        }
+
+        return $action->after(
+            fn (Component $livewire) => $livewire->dispatch('colonia-censo-actualizado'),
+        );
     }
 }

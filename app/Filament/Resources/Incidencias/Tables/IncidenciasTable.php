@@ -18,8 +18,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportBulkAction;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportHeaderAction;
 
 class IncidenciasTable
 {
@@ -36,10 +34,9 @@ class IncidenciasTable
                 DeleteAction::make(),
             ])
             ->toolbarActions([
-                BulkActionGroup::make(array_values(array_filter([
-                    $forColoniaRelation ? null : TableExportBulkAction::make(),
+                BulkActionGroup::make([
                     DeleteBulkAction::make(),
-                ]))),
+                ]),
             ]);
     }
 
@@ -122,14 +119,12 @@ class IncidenciasTable
      */
     private static function headerActions(bool $forColoniaRelation): array
     {
-        if ($forColoniaRelation) {
-            return [
-                CreateAction::make(),
-            ];
+        if (! $forColoniaRelation) {
+            return [];
         }
 
         return [
-            TableExportHeaderAction::make(),
+            CreateAction::make(),
         ];
     }
 }

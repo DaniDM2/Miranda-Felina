@@ -9,8 +9,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportBulkAction;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportHeaderAction;
 
 class UsersTable
 {
@@ -49,16 +47,12 @@ class UsersTable
             ->filters([
                 //
             ])
-            ->headerActions([
-                TableExportHeaderAction::make(),
-            ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    TableExportBulkAction::make(),
                     DeleteBulkAction::make(),
                 ]),
             ]);

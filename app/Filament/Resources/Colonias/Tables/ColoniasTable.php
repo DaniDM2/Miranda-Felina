@@ -14,8 +14,6 @@ use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportBulkAction;
-use OccTherapist\AdvancedTableExportForFilament\Actions\TableExportHeaderAction;
 
 class ColoniasTable
 {
@@ -64,16 +62,12 @@ class ColoniasTable
             ->filters([
                 TrashedFilter::make(),
             ])
-            ->headerActions([
-                TableExportHeaderAction::make(),
-            ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    TableExportBulkAction::make(),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

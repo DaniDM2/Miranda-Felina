@@ -1,7 +1,14 @@
 <?php
 
 use App\Enums\Sexo;
+use App\Filament\Resources\Colonias\Pages\EditColonia;
+use App\Filament\Resources\Colonias\Pages\ListColonias;
+use App\Filament\Resources\Colonias\Pages\ViewColonia;
+use App\Filament\Resources\Colonias\RelationManagers\GatosRelationManager;
 use App\Filament\Resources\Gatos\Pages\CreateGato;
+use App\Filament\Resources\Gatos\Pages\ListGatos;
+use App\Filament\Resources\Incidencias\Pages\ListIncidencias;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Colonia;
 use App\Models\Gato;
 use App\Support\AporteCenso;
@@ -255,4 +262,95 @@ it('updates colony census from seeded cats without resetting it on a second seed
         'sexo_desconocido' => 1,
         'cachorros' => 3,
     ]);
+});
+
+it('hides table export actions', function () {
+    actingAsAdmin();
+
+    foreach ([ListColonias::class, ListGatos::class, ListIncidencias::class, ListUsers::class] as $page) {
+        Livewire::test($page)
+            ->assertSuccessful()
+            ->assertDontSee('advanced-table-export-for-filament::export.action_label');
+    }
+});
+
+it('refreshes the colony view when a cat is saved from the relation manager', function () {
+    $colonia = Colonia::factory()->create(censoBase([
+        'machos_esterilizados' => 8,
+    ]));
+    actingAsAdmin();
+
+    $pagina = Livewire::test(ViewColonia::class, ['record' => $colonia->getKey()])
+        ->assertSchemaStateSet([
+            'machos_esterilizados' => 8,
+        ]);
+
+    Livewire::test(GatosRelationManager::class, [
+        'ownerRecord' => $colonia,
+        'pageClass' => ViewColonia::class,
+    ])
+        ->callTableAction('create', data: [
+            'codigo' => 'T-VISTA',
+            'sexo' => Sexo::Macho,
+            'esterilizado' => true,
+            'itinerante' => false,
+            'cachorro' => false,
+        ])
+        ->assertHasNoTableActionErrors()
+        ->assertDispatched('colonia-censo-actualizado');
+
+    $pagina->dispatch('colonia-censo-actualizado')
+        ->assertSchemaStateSet([
+            'machos_esterilizados' => 9,
+        ]);
+
+    $gato = Gato::query()->where('codigo', 'T-VISTA')->first();
+
+    Livewire::test(GatosRelationManager::class, [
+        'ownerRecord' => $colonia->fresh(),
+        'pageClass' => ViewColonia::class,
+    ])
+        ->callTableAction('edit', $gato, data: [
+            'codigo' => 'T-VISTA',
+            'sexo' => Sexo::Hembra,
+            'esterilizado' => true,
+            'itinerante' => true,
+            'cachorro' => false,
+        ])
+        ->assertHasNoTableActionErrors()
+        ->assertDispatched('colonia-censo-actualizado');
+
+    $pagina->dispatch('colonia-censo-actualizado')
+        ->assertSchemaStateSet([
+            'machos_esterilizados' => 8,
+            'hembras_esterilizadas' => 1,
+            'itinerantes' => 1,
+        ]);
+});
+
+it('refreshes the colony edit form when a cat is saved from the relation manager', function () {
+    $colonia = Colonia::factory()->create(censoBase([
+        'machos_enteros' => 3,
+    ]));
+    actingAsAdmin();
+
+    $pagina = Livewire::test(EditColonia::class, ['record' => $colonia->getKey()]);
+
+    Livewire::test(GatosRelationManager::class, [
+        'ownerRecord' => $colonia,
+        'pageClass' => EditColonia::class,
+    ])
+        ->callTableAction('create', data: [
+            'codigo' => 'T-EDIT',
+            'sexo' => Sexo::Macho,
+            'esterilizado' => false,
+            'itinerante' => false,
+            'cachorro' => false,
+        ])
+        ->assertHasNoTableActionErrors();
+
+    $pagina->dispatch('colonia-censo-actualizado')
+        ->assertSchemaStateSet([
+            'machos_enteros' => 4,
+        ]);
 });
