@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Sexo;
+use App\Support\AporteCenso;
 use Database\Factories\GatoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,54 @@ class Gato extends Model implements HasMedia
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (Gato $gato): void {
+            if (self::sexoDe($gato->sexo) === Sexo::Desconocido) {
+                $gato->esterilizado = false;
+            }
+        });
+
+        static::created(function (Gato $gato): void {
+            Colonia::ajustarCenso((int) $gato->colonia_id, $gato->aporteCenso());
+        });
+
+        static::updated(function (Gato $gato): void {
+            if (! $gato->wasChanged(['colonia_id', 'sexo', 'esterilizado', 'itinerante', 'cachorro'])) {
+                return;
+            }
+
+            $coloniaAnterior = (int) $gato->getOriginal('colonia_id');
+            $coloniaActual = (int) $gato->colonia_id;
+            $antes = $gato->aporteCensoOriginal();
+            $despues = $gato->aporteCenso();
+
+            if ($coloniaAnterior === $coloniaActual) {
+                Colonia::ajustarCenso($coloniaActual, AporteCenso::diferencia($antes, $despues));
+
+                return;
+            }
+
+            Colonia::ajustarCenso($coloniaAnterior, AporteCenso::diferencia($antes, AporteCenso::ceros()));
+            Colonia::ajustarCenso($coloniaActual, $despues);
+        });
+
+        static::deleted(function (Gato $gato): void {
+            if ($gato->isForceDeleting() && $gato->getOriginal('deleted_at') !== null) {
+                return;
+            }
+
+            Colonia::ajustarCenso(
+                (int) $gato->colonia_id,
+                AporteCenso::diferencia($gato->aporteCenso(), AporteCenso::ceros()),
+            );
+        });
+
+        static::restored(function (Gato $gato): void {
+            Colonia::ajustarCenso((int) $gato->colonia_id, $gato->aporteCenso());
+        });
+    }
+
     public static function userCanEditIdentidad(?User $user = null): bool
     {
         $user ??= auth()->user();
@@ -71,6 +120,41 @@ class Gato extends Model implements HasMedia
     public function colonia(): BelongsTo
     {
         return $this->belongsTo(Colonia::class);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function aporteCenso(): array
+    {
+        return AporteCenso::desde(
+            self::sexoDe($this->sexo),
+            (bool) $this->esterilizado,
+            (bool) $this->itinerante,
+            (bool) $this->cachorro,
+        );
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function aporteCensoOriginal(): array
+    {
+        return AporteCenso::desde(
+            self::sexoDe($this->getOriginal('sexo')),
+            (bool) $this->getOriginal('esterilizado'),
+            (bool) $this->getOriginal('itinerante'),
+            (bool) $this->getOriginal('cachorro'),
+        );
+    }
+
+    private static function sexoDe(mixed $sexo): Sexo
+    {
+        if ($sexo instanceof Sexo) {
+            return $sexo;
+        }
+
+        return Sexo::from((string) $sexo);
     }
 
     public function registerMediaCollections(): void

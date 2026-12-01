@@ -21,7 +21,15 @@ class GatoFactory extends Factory
             'colonia_id' => Colonia::factory(),
             'codigo' => fake()->unique()->bothify('GAT-##??'),
             'sexo' => fake()->randomElement(Sexo::cases()),
-            'esterilizado' => fake()->boolean(60),
+            'esterilizado' => function (array $attributes): bool {
+                $sexo = $attributes['sexo'] ?? null;
+
+                if ($sexo === Sexo::Desconocido || $sexo === Sexo::Desconocido->value) {
+                    return false;
+                }
+
+                return fake()->boolean(60);
+            },
             'itinerante' => fake()->boolean(15),
             'cachorro' => fake()->boolean(20),
             'observaciones' => fake()->optional()->sentence(),

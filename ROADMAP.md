@@ -6,7 +6,7 @@ Los informes programados quedan fuera de este ciclo. El export Excel/PDF desde t
 
 ## Decisiones cerradas
 
-- **Censo híbrido.** Los números del informe salen de campos de censo en la colonia. Los gatos con código son seguimiento individual y **no** alimentan el informe.
+- **Censo híbrido.** Los números del informe salen de los campos de censo de la colonia. Esos campos se pueden cargar al margen de los gatos; si luego se crean gatos o se siembran, cada gato suma o resta en esos mismos contadores.
 - **Visibilidad.** Todo el mundo ve todas las colonias. El rol solo limita qué puede crear, editar o borrar.
 - **Censo.** Solo gestora y admin lo editan. La alimentadora no toca los números; sí observaciones (gato) y fotos (colonia).
 
@@ -108,21 +108,21 @@ Roles vía Shield / Spatie, **no** una columna `rol` en `users`. Un usuario pued
 
 Totales y porcentajes **calculados**, no persistidos.
 
-El censo y los gatos identificados no se mezclan. Evita doble conteo. Más adelante se puede avisar si el número de gatos registrados supera el total del censo.
+El censo se carga en la colonia (formulario, seeder o volcado) y sigue siendo la fuente del informe. Cada gato identificado ajusta esos números: un alta suma, un cambio de sexo, esterilización o colonia mueve el ajuste, y una baja lo resta. Un gato entra en todos los contadores que le correspondan. El sexo desconocido no suma en machos ni hembras, y no puede constar como esterilizado.
 
 ### Gatos (identificados)
 
-Ficha de seguimiento. No entra en el informe de censo.
+Ficha de seguimiento. Al crearse, editarse, cambiar de colonia, borrarse o restaurarse, el gato suma o resta en el censo de su colonia.
 
 | Campo | Notas |
 | --- | --- |
 | `codigo` | Único global. |
 | `sexo` | Macho, hembra o desconocido. |
-| `esterilizado` | Boolean. |
+| `esterilizado` | Boolean. Con sexo desconocido queda en false y el formulario no permite marcarlo. |
+| `itinerante` | Boolean. Suma en itinerantes, además del cubo de sexo. |
+| `cachorro` | Boolean. Suma en cachorros, además del cubo de sexo. |
 | `observaciones` | Texto. |
 | `colonia_id` | Pertenece a una colonia. |
-
-Opcional en v1, solo para la ficha (no suman al censo): flags `itinerante` y `cachorro`.
 
 ### Incidencias
 
@@ -241,7 +241,7 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 
 ## Recomendaciones de implementación
 
-- El informe lee **solo** el censo de colonia. Los gatos identificados son otra vista.
+- El informe lee los campos de censo de la colonia. Esos campos incluyen la base manual más el aporte de los gatos identificados.
 - Enums PHP para sexo, tipo de caseta, tipo/estado de incidencia.
 - Factories y seeders de ejemplo para colonias y gatos, además del admin.
 - Regenerar políticas Shield al crear cada recurso.

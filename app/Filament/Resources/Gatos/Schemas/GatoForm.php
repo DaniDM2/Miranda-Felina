@@ -12,6 +12,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class GatoForm
@@ -82,12 +84,22 @@ class GatoForm
             ->options(Sexo::class)
             ->native(false)
             ->required()
+            ->live()
+            ->afterStateUpdated(function (mixed $state, Set $set): void {
+                if (self::sexoEsDesconocido($state)) {
+                    $set('esterilizado', false);
+                }
+            })
             ->disabled($bloquearIdentidad);
 
         $fields[] = Toggle::make('esterilizado')
             ->label('Esterilizado')
             ->default(false)
-            ->disabled($bloquearIdentidad);
+            ->disabled(fn (Get $get): bool => ! Gato::userCanEditIdentidad() || self::sexoEsDesconocido($get('sexo')))
+            ->dehydrated(fn (): bool => Gato::userCanEditIdentidad())
+            ->dehydrateStateUsing(
+                fn (mixed $state, Get $get): bool => self::sexoEsDesconocido($get('sexo')) ? false : (bool) $state,
+            );
 
         $fields[] = Toggle::make('itinerante')
             ->label('Itinerante')
@@ -100,5 +112,14 @@ class GatoForm
             ->disabled($bloquearIdentidad);
 
         return $fields;
+    }
+
+    private static function sexoEsDesconocido(mixed $sexo): bool
+    {
+        if ($sexo instanceof Sexo) {
+            return $sexo === Sexo::Desconocido;
+        }
+
+        return $sexo === Sexo::Desconocido->value;
     }
 }

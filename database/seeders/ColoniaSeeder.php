@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\TipoCaseta;
 use App\Models\Colonia;
+use App\Support\AporteCenso;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -14,6 +15,14 @@ class ColoniaSeeder extends Seeder
         foreach ($this->colonias() as $colonia) {
             $conFotos = $colonia['con_fotos'] ?? false;
             unset($colonia['con_fotos']);
+
+            $existente = Colonia::query()->withTrashed()->where('codigo', $colonia['codigo'])->exists();
+
+            if ($existente) {
+                foreach (AporteCenso::CAMPOS as $campo) {
+                    unset($colonia[$campo]);
+                }
+            }
 
             $record = Colonia::query()->withTrashed()->updateOrCreate(
                 ['codigo' => $colonia['codigo']],
