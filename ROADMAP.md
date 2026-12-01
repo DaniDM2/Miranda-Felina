@@ -227,9 +227,9 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 
 ### 6 — Informe censo
 
-- [ ] Tabla tipo captura (global y por colonia).
-- [ ] Export manual XLSX/PDF.
-- [ ] Tests del agregado.
+- [x] Tabla tipo captura (global y por colonia).
+- [x] Export manual XLSX/PDF.
+- [x] Tests del agregado.
 
 ### Después de este ciclo
 
