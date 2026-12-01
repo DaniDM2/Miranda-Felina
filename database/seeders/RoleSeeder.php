@@ -56,6 +56,12 @@ class RoleSeeder extends Seeder
             'DeleteAny:Gato',
             'Restore:Gato',
             'RestoreAny:Gato',
+            'ViewAny:Incidencia',
+            'View:Incidencia',
+            'Create:Incidencia',
+            'Update:Incidencia',
+            'Delete:Incidencia',
+            'DeleteAny:Incidencia',
         ]);
 
         Role::findByName(RoleName::Alimentadora->value, self::GUARD)->syncPermissions([
@@ -64,6 +70,9 @@ class RoleSeeder extends Seeder
             'ViewAny:Gato',
             'View:Gato',
             'Update:Gato',
+            'ViewAny:Incidencia',
+            'View:Incidencia',
+            'Create:Incidencia',
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

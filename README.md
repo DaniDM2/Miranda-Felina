@@ -13,7 +13,7 @@ Panel interno de CRUD, usuarios y roles. Los informes programados se dejan para 
 | Base de datos | PostgreSQL 17 |
 | Caché y colas | Redis |
 | Roles | spatie/laravel-permission + Filament Shield |
-| Media | spatie/laravel-medialibrary (fotos de gatos) |
+| Media | spatie/laravel-medialibrary (fotos de colonias, gatos e incidencias) |
 | Exportación | occtherapist/advanced-table-export-for-filament (XLSX/CSV/PDF) |
 | Tests | Pest 4 |
 | Análisis | Larastan + Pint |

@@ -9,14 +9,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * @property array{lat: float, lng: float} $ubicacion
  */
-class Colonia extends Model
+class Colonia extends Model implements HasMedia
 {
     /** @use HasFactory<ColoniaFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, InteractsWithMedia, SoftDeletes;
+
+    public const FOTOS_COLLECTION = 'fotos';
 
     public const DEFAULT_LATITUD = 42.686;
 
@@ -118,6 +122,21 @@ class Colonia extends Model
     public function gatos(): HasMany
     {
         return $this->hasMany(Gato::class);
+    }
+
+    /**
+     * @return HasMany<Incidencia, $this>
+     */
+    public function incidencias(): HasMany
+    {
+        return $this->hasMany(Incidencia::class);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(self::FOTOS_COLLECTION)
+            ->useDisk('public')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
     }
 
     /**

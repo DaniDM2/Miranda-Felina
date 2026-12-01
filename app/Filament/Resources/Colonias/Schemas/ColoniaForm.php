@@ -8,6 +8,7 @@ use App\Enums\TipoCaseta;
 use App\Models\Colonia;
 use Closure;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -109,6 +110,19 @@ class ColoniaForm
                         Textarea::make('caracteristicas')
                             ->label('Características')
                             ->rows(4)
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('Fotos')
+                    ->schema([
+                        SpatieMediaLibraryFileUpload::make('fotos')
+                            ->label('Fotos')
+                            ->collection(Colonia::FOTOS_COLLECTION)
+                            ->disk('public')
+                            ->image()
+                            ->multiple()
+                            ->maxFiles(10)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                            ->maxSize(5120)
                             ->columnSpanFull(),
                     ]),
             ]);

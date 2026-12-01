@@ -9,6 +9,7 @@ use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -73,5 +74,13 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected function nombreCompleto(): Attribute
     {
         return Attribute::get(fn (): string => trim("{$this->name} {$this->apellidos}"));
+    }
+
+    /**
+     * @return HasMany<Incidencia, $this>
+     */
+    public function incidencias(): HasMany
+    {
+        return $this->hasMany(Incidencia::class);
     }
 }

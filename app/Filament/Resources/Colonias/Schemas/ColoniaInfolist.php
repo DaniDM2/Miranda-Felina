@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Colonias\Schemas;
 use Afsakar\LeafletMapPicker\LeafletMapPickerEntry;
 use App\Models\Colonia;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\SpatieMediaLibraryImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -71,6 +72,14 @@ class ColoniaInfolist
                     ->schema([
                         TextEntry::make('caracteristicas')
                             ->label('Características')
+                            ->placeholder('-')
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('Fotos')
+                    ->schema([
+                        SpatieMediaLibraryImageEntry::make('fotos')
+                            ->label('Fotos')
+                            ->collection(Colonia::FOTOS_COLLECTION)
                             ->placeholder('-')
                             ->columnSpanFull(),
                     ]),

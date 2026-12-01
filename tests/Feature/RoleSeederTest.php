@@ -90,6 +90,27 @@ it('assigns gato permissions according to the role matrix', function () {
         ->and($alimentadora->hasPermissionTo('Delete:Gato'))->toBeFalse();
 });
 
+it('assigns incidencia permissions according to the role matrix', function () {
+    $this->seed(RoleSeeder::class);
+
+    $admin = Role::findByName(RoleName::SuperAdmin->value, RoleSeeder::GUARD);
+    $gestora = Role::findByName(RoleName::Gestora->value, RoleSeeder::GUARD);
+    $alimentadora = Role::findByName(RoleName::Alimentadora->value, RoleSeeder::GUARD);
+
+    expect($admin->hasPermissionTo('ViewAny:Incidencia'))->toBeTrue()
+        ->and($admin->hasPermissionTo('ForceDelete:Incidencia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ViewAny:Incidencia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Create:Incidencia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Update:Incidencia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('Delete:Incidencia'))->toBeTrue()
+        ->and($gestora->hasPermissionTo('ForceDelete:Incidencia'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('ViewAny:Incidencia'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('View:Incidencia'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('Create:Incidencia'))->toBeTrue()
+        ->and($alimentadora->hasPermissionTo('Update:Incidencia'))->toBeFalse()
+        ->and($alimentadora->hasPermissionTo('Delete:Incidencia'))->toBeFalse();
+});
+
 it('labels business roles for the panel', function () {
     expect(RoleName::SuperAdmin->label())->toBe('Admin')
         ->and(RoleName::Gestora->label())->toBe('Gestora')

@@ -4,6 +4,7 @@ use App\Enums\TipoCaseta;
 use App\Filament\Resources\Colonias\Pages\CreateColonia;
 use App\Filament\Resources\Colonias\Pages\EditColonia;
 use App\Models\Colonia;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 function coloniaForm(array $overrides = []): array
@@ -67,6 +68,31 @@ it('seeds example colonias', function () {
     $this->assertDatabaseHas('colonias', ['codigo' => 'COL-01', 'nombre' => 'Centro']);
     $this->assertDatabaseHas('colonias', ['codigo' => 'COL-02', 'nombre' => 'Anduva']);
     $this->assertDatabaseHas('colonias', ['codigo' => 'COL-03', 'nombre' => 'Bayas']);
+
+    $conFoto = Colonia::query()->where('codigo', 'COL-01')->first();
+    $sinFoto = Colonia::query()->where('codigo', 'COL-03')->first();
+
+    expect($conFoto)->not->toBeNull()
+        ->and($conFoto->hasMedia(Colonia::FOTOS_COLLECTION))->toBeTrue()
+        ->and($sinFoto)->not->toBeNull()
+        ->and($sinFoto->hasMedia(Colonia::FOTOS_COLLECTION))->toBeFalse();
+});
+
+it('attaches optional photos to a colonia', function () {
+    Storage::fake('public');
+
+    $colonia = Colonia::factory()->create(['codigo' => 'COL-FOTO']);
+    $path = sys_get_temp_dir().'/COL-FOTO.jpg';
+    $image = imagecreatetruecolor(20, 20);
+    $color = imagecolorallocate($image, 40, 80, 120);
+    imagefilledrectangle($image, 0, 0, 19, 19, $color);
+    imagejpeg($image, $path, 80);
+    imagedestroy($image);
+
+    $colonia->addMedia($path)
+        ->toMediaCollection(Colonia::FOTOS_COLLECTION);
+
+    expect($colonia->hasMedia(Colonia::FOTOS_COLLECTION))->toBeTrue();
 });
 
 it('includes colonia fields on the create page', function () {
@@ -80,7 +106,8 @@ it('includes colonia fields on the create page', function () {
         ->assertFormFieldExists('direccion')
         ->assertFormFieldExists('ubicacion')
         ->assertFormFieldExists('machos_esterilizados')
-        ->assertFormFieldExists('caracteristicas');
+        ->assertFormFieldExists('caracteristicas')
+        ->assertFormFieldExists('fotos');
 });
 
 it('creates a colonia with coordinates and census counts', function () {

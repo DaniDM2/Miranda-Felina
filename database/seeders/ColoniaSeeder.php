@@ -5,16 +5,28 @@ namespace Database\Seeders;
 use App\Enums\TipoCaseta;
 use App\Models\Colonia;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class ColoniaSeeder extends Seeder
 {
     public function run(): void
     {
         foreach ($this->colonias() as $colonia) {
-            Colonia::query()->updateOrCreate(
+            $conFotos = $colonia['con_fotos'] ?? false;
+            unset($colonia['con_fotos']);
+
+            $record = Colonia::query()->withTrashed()->updateOrCreate(
                 ['codigo' => $colonia['codigo']],
                 $colonia,
             );
+
+            if ($record->trashed()) {
+                $record->restore();
+            }
+
+            if ($conFotos && ! $record->hasMedia(Colonia::FOTOS_COLLECTION)) {
+                $this->attachPlaceholderFoto($record);
+            }
         }
     }
 
@@ -40,6 +52,7 @@ class ColoniaSeeder extends Seeder
                 'sexo_desconocido' => 0,
                 'cachorros' => 2,
                 'caracteristicas' => 'Colonia urbana junto al casco histórico.',
+                'con_fotos' => true,
             ],
             [
                 'nombre' => 'Anduva',
@@ -76,5 +89,29 @@ class ColoniaSeeder extends Seeder
                 'caracteristicas' => null,
             ],
         ];
+    }
+
+    private function attachPlaceholderFoto(Colonia $colonia): void
+    {
+        if (! function_exists('imagecreatetruecolor')) {
+            throw new RuntimeException('GD is required to seed colonia photos.');
+        }
+
+        $path = sys_get_temp_dir().'/'.$colonia->codigo.'.jpg';
+        $image = imagecreatetruecolor(640, 480);
+        $hash = crc32($colonia->codigo);
+        $background = imagecolorallocate($image, ($hash >> 16) & 255, ($hash >> 8) & 255, $hash & 255);
+        $textColor = imagecolorallocate($image, 255, 255, 255);
+
+        imagefilledrectangle($image, 0, 0, 639, 479, $background);
+        imagestring($image, 5, 24, 220, $colonia->codigo, $textColor);
+        imagejpeg($image, $path, 80);
+        imagedestroy($image);
+
+        $colonia->addMedia($path)
+            ->usingFileName($colonia->codigo.'.jpg')
+            ->toMediaCollection(Colonia::FOTOS_COLLECTION);
+
+        @unlink($path);
     }
 }

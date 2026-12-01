@@ -26,5 +26,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(ColoniaSeeder::class);
         $this->call(GatoSeeder::class);
+        $this->call(IncidenciaSeeder::class);
     }
 }
