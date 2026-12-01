@@ -8,7 +8,7 @@ Los informes programados quedan fuera de este ciclo. El export Excel/PDF desde t
 
 - **Censo híbrido.** Los números del informe salen de campos de censo en la colonia. Los gatos con código son seguimiento individual y **no** alimentan el informe.
 - **Visibilidad.** Todo el mundo ve todas las colonias. El rol solo limita qué puede crear, editar o borrar.
-- **Censo.** Solo gestora y admin lo editan. La alimentadora no toca los números ni las fotos de colonia; sí observaciones (gato) y crear incidencias (con fotos).
+- **Censo.** Solo gestora y admin lo editan. La alimentadora no toca los números; sí observaciones (gato) y fotos (colonia).
 
 ## Objetivo y alcance
 
@@ -19,6 +19,7 @@ Fuera de este ciclo:
 - Informes programados / envío automático.
 - Asignación usuario ↔ colonia (una gestora o alimentadora “dueña” de colonias concretas).
 - Tags de características.
+- Fotos en gatos o incidencias.
 
 ## Estado actual (fases 0 y 1 hechas)
 
@@ -29,7 +30,7 @@ El repo ya tiene:
 - Export XLSX/CSV/PDF en tablas.
 - Roles de negocio: Admin (`super_admin`, etiqueta en UI), Gestora y Alimentadora. Seeder y `canAccessPanel` restringido a esos roles.
 
-Hay CRUD de colonias, gatos e incidencias, con fotos en colonia/gato/incidencia. Faltan el mapa del dashboard y el informe de censo.
+Hay CRUD de colonias con picker de mapa. No hay gatos, incidencias, fotos ni mapa del dashboard.
 
 ## Modelo de datos
 
@@ -39,8 +40,6 @@ erDiagram
     Colonia ||--o{ Gato : tiene
     Colonia ||--o{ Incidencia : registra
     Colonia ||--o{ Media : fotos
-    Gato ||--o{ Media : foto
-    Incidencia ||--o{ Media : fotos
     User {
         string name
         string apellidos
@@ -140,7 +139,7 @@ Recurso propio + relation manager en la colonia. No un textarea en la colonia.
 
 ### Fotos
 
-Spatie Media Library: varias imágenes en la colonia (gestora/admin) y en la incidencia (todos al crear; gestora/admin también al editar). Los gatos ya tienen foto en ficha.
+Spatie Media Library en la colonia (varias imágenes). Fotos en gatos o incidencias: más adelante.
 
 ## Informe de censo
 
@@ -182,15 +181,13 @@ Mantener `super_admin` interno de Shield y mostrarlo en la UI como **Admin**. Ro
 | --- | --- | --- | --- |
 | Ver colonias y gatos | sí | sí | sí |
 | Editar censo | no | sí | sí |
-| Editar observaciones de gato | sí | sí | sí |
-| Subir fotos de colonia | no | sí | sí |
-| Crear incidencias (con fotos) | sí | sí | sí |
-| Editar incidencias | no | sí | sí |
+| Editar observaciones y fotos | sí | sí | sí |
+| Crear incidencias | sí | sí | sí |
 | Crear / editar / borrar colonias y gatos | no | sí | sí |
 | Borrar incidencias | no | sí | sí |
 | Usuarios y roles Shield | no | no | sí |
 
-La alimentadora entra a la ficha de colonia (vista, no el CRUD): ve censo y fotos; no las cambia. En el gato edita observaciones y foto. Crea incidencias (con fotos) y no las edita después.
+La alimentadora entra a la ficha (vista, no el CRUD completo): en la colonia sube o actualiza fotos; en el gato edita observaciones. No tiene “Editar colonia” ni cambia conteos del censo.
 
 ## Mapa
 
@@ -222,7 +219,7 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 ### 4 — Incidencias y fotos
 
 - [x] Recurso de incidencias + relation manager.
-- [x] Media Library en colonia (gestora/admin) y en incidencias.
+- [x] Media Library en colonia.
 
 ### 5 — Mapa del panel
 
@@ -239,6 +236,7 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 - Asignación usuario ↔ colonia.
 - Informes programados.
 - Tags de características.
+- Fotos en gatos e incidencias.
 - Aviso si gatos registrados > total del censo.
 
 ## Recomendaciones de implementación
