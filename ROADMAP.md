@@ -223,7 +223,7 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 
 ### 5 — Mapa del panel
 
-- [ ] Widget del dashboard con todas las colonias.
+- [x] Widget del dashboard con todas las colonias.
 
 ### 6 — Informe censo
 
