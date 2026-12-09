@@ -145,7 +145,7 @@ Spatie Media Library en la colonia (varias imágenes). Fotos en gatos o incidenc
 
 Widget o página **Censo** que se recálcula al guardar colonias. Misma tabla a nivel global (suma de todas las colonias) y, en la ficha, a nivel de una colonia.
 
-Descarga **manual** (botón XLSX/PDF) reutilizando `occtherapist/advanced-table-export-for-filament`. Sin informes programados.
+Descarga **manual** (botón XLSX/PDF) reutilizando `occtherapist/advanced-table-export-for-filament`. Hoy es síncrona; el siguiente ciclo la pasa a cola. Sin informes programados.
 
 ### Fórmulas
 
@@ -196,6 +196,18 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 1. **Formulario de colonia.** Picker [`afsakar/filament-leaflet-map-picker`](https://github.com/afsakar/filament-leaflet-map-picker) (Filament 4) + búsqueda Nominatim. Guardar `latitud` y `longitud` en columnas propias.
 2. **Dashboard.** Widget con todas las colonias: marcador, popup con nombre y código, enlace a la ficha. Si el picker no cubre multi-marcador, widget Livewire propio con Leaflet.
 
+## Colas
+
+Redis y el worker ya están en Docker (`QUEUE_CONNECTION=redis`). Ningún caso de uso encola hoy: exports, informe de censo y fotos corren en el request.
+
+Pasar a cola:
+
+1. **Export de tablas** (XLSX/CSV/PDF del plugin Filament).
+2. **Informe de censo** (XLSX/PDF). Deja de ser un `StreamedResponse` inmediato: job + aviso cuando el fichero esté listo para descargar.
+3. **Conversiones de fotos** (colonias, gatos e incidencias): activar `QUEUE_CONVERSIONS_BY_DEFAULT` y registrar conversiones (p. ej. thumb). Subir el original puede seguir en el request.
+
+Los informes programados / envío automático siguen fuera de este ciclo; cuando existan, también irán a cola.
+
 ## Fases
 
 ### 0 — Hecho
@@ -231,10 +243,16 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 - [x] Export manual XLSX/PDF.
 - [x] Tests del agregado.
 
+### 7 — Colas
+
+- [ ] Export de tablas (XLSX/CSV/PDF) en cola, con aviso y descarga al terminar.
+- [ ] Informe de censo XLSX/PDF en cola, mismo flujo de aviso/descarga.
+- [ ] Conversiones de Media Library en cola (colonias, gatos e incidencias).
+
 ### Después de este ciclo
 
 - Asignación usuario ↔ colonia.
-- Informes programados.
+- Informes programados (también en cola).
 - Tags de características.
 - Fotos en gatos e incidencias.
 - Aviso si gatos registrados > total del censo.
@@ -247,3 +265,4 @@ Dos superficies, ambas con Leaflet y teselas OpenStreetMap. Sin API key.
 - Regenerar políticas Shield al crear cada recurso.
 - Centro del mapa en Miranda de Ebro; el geocoder de Nominatim es búsqueda explícita (no autocompletado continuo), para respetar su uso justo.
 - No persistir totales ni porcentajes: un servicio/value object de censo evita duplicar lógica entre widget, ficha y export.
+- Los jobs de export reutilizan `InformeCenso` / `InformeCensoExport` y el plugin de tablas; no duplicar la generación. El worker Docker (`queue:work redis`) ya cubre el consumo.
